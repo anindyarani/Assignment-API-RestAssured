@@ -1,4 +1,4 @@
-package body.sportActivity;
+package body.user;
 
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -6,12 +6,14 @@ import utils.Utils;
 
 import java.io.FileInputStream;
 
-public class UpdateSportActivityBody {
-
+public class UpdateUserBody {
     public JSONObject getBodyFromFile(String filePath) throws Exception {
         FileInputStream file = new FileInputStream(filePath);
         JSONObject body = new JSONObject(new JSONTokener(file));
-        body.put("activity_date", Utils.getDateAfterFourDays());
+        body.put("id", "2");
+        body.put("first_name", "hendraa");
+        body.put("first_name", "Suharso");
+        body.put("avatar", "");
         file.close();
         return body;
     }

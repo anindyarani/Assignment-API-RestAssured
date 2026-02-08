@@ -3,19 +3,10 @@
     <test name="Sport Activity Tests">
         <classes>
             <class name="tests.auth.LoginTest"/>
-            <class name="tests.sportActivity.CreateSportActivityTest"/>
-            <class name="tests.sportActivity.GetSportActivityByIdTest"/>
-            <class name="tests.sportActivity.UpdateSportActivityTest"/>
-            <class name="tests.sportActivity.DeleteSportActivityByIdTest"/>
-        </classes>
-    </test>
-    <test name="Sport Categories Tests">
-        <classes>
-            <class name="tests.auth.LoginTest"/>
-            <class name="tests.sportCategory.GetSportCategoriesTest"/>
-            <class name="tests.sportCategory.CreateSportCategoryTest"/>
-            <class name="tests.sportCategory.UpdateSportCategoryTest"/>
-            <class name="tests.sportCategory.DeleteSportCategoryByIdTest"/>
+            <class name="tests.user.GetDataUserTest"/>
+            <class name="tests.user.AddDataUserTest"/>
+            <class name="tests.user.UpdateDataUserTest"/>
+            <class name="tests.user.DeleteDataUserTest"/>
         </classes>
     </test>
 </suite>

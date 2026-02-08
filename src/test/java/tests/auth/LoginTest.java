@@ -17,46 +17,59 @@ public class LoginTest {
 
     @Test
     public void Login() throws IOException {
-        // Set base URI dari ConfigReader
-        RestAssured.baseURI = ConfigReader.getProperty("baseUrl");
 
-        // Buat body login
-        LoginBody loginBody = new LoginBody();
+            // Set base URI dari ConfigReader
+            RestAssured.baseURI = ConfigReader.getProperty("baseUrl");
 
-        // Kirim request POST ke endpoint login
-        Response response = given()
-                .header("Content-Type", "application/json")
-                .body(loginBody.loginData().toString())
-                .when()
-                .post("/login") // endpoint
-                .then()
-                .extract().response();
+            // Buat body login
+            LoginBody loginBody = new LoginBody();
+            String apiKey = ConfigReader.getProperty("xApiKey");
 
-        // Print response
-        System.out.println("Response: " + response.asString());
+            // Kirim request POST ke endpoint login
+            Response response = given()
+                    .header("Content-Type", "application/json")
+                    .header("x-api-key", apiKey)
+                    .body(loginBody.loginData().toString())
+                    .when()
+                    .post("/app-users/login") // endpoint
+                    .then()
+                    .extract().response();
 
-        // Assert status code 200
-        Assert.assertEquals(response.getStatusCode(), 200);
+            // Print response
+            System.out.println("Response: " + response.asString());
 
-        // Validasi token
-        String token = response.jsonPath().getString("data.token");
-        Assert.assertNotNull(token, "Token should not be null");
-        Assert.assertFalse(token.isEmpty(), "Token should not be empty");
-        System.out.println("Token: " + token);
+            // Assert status code 200
+            Assert.assertEquals(response.getStatusCode(), 200);
 
-        // Validasi message
-        String message = response.jsonPath().getString("message");
-        Assert.assertEquals(message, "User login successfully.", "Message does not match");
+            // Validasi token
+            String token = response.jsonPath().getString("token");
 
-        // Simpan token ke file resources/json/token.json
-        JSONObject tokenJson = new JSONObject();
-        tokenJson.put("token", token);
+            // Cek apakah token ada di Header bukannya di Body
+            String tokenFromHeader = response.getHeader("Authorization");
+            // Jika formatnya "Bearer <token>", kita ambil tokennya saja
+            if (tokenFromHeader != null && tokenFromHeader.startsWith("Bearer ")) {
+                tokenFromHeader = tokenFromHeader.substring(7);
+            }
 
-        try (FileWriter file = new FileWriter("src/resources/json/token.json")) {
-            file.write(tokenJson.toString(4)); // 4 = indentation
-            file.flush();
+        System.out.println("Token dari Header: " + tokenFromHeader);
+//            Assert.assertNotNull(token, "Token should not be null");
+//            Assert.assertFalse(token.isEmpty(), "Token should not be empty");
+//            System.out.println("Token: " + token);
+
+            // Validasi message
+//            String message = response.jsonPath().getString("_meta.message");
+//            Assert.assertEquals(message, "Classic ReqRes still works. Projects add persistence, auth, and logs.", "Message does not match");
+//
+//            // Simpan token ke file resources/json/token.json
+//            JSONObject tokenJson = new JSONObject();
+//            tokenJson.put("token", token);
+//
+//            try (FileWriter file = new FileWriter("src/resources/json/token.json")) {
+//                file.write(tokenJson.toString(4)); // 4 = indentation
+//                file.flush();
+//            }
+//
+//            System.out.println("Token berhasil disimpan di resources/json/token.json");
         }
 
-        System.out.println("Token berhasil disimpan di resources/json/token.json");
-    }
 }

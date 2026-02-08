@@ -7,9 +7,13 @@ import java.util.UUID;
 public class Utils {
 
     // Generate random title tanpa prefix
-    public static String generateRandomTitle() {
+    public static String generateRandomName() {
         // Ambil 8 karakter pertama dari UUID
-        return "Title-" + UUID.randomUUID().toString().substring(0, 8);
+        return UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    public static String generateRandomId() {
+        return java.util.UUID.randomUUID().toString();
     }
 
     public static String getDateAfterSevenDays() {

@@ -1,4 +1,4 @@
-package tests.sportActivity;
+package tests.user;
 
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -9,19 +9,15 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 import utils.ConfigReader;
 
-
 import java.io.FileReader;
 import java.io.IOException;
-
+import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 
-
-public class GetSportActivityByIdTest {
-
+public class GetDataUserTest {
 
     public String token;
-
 
     @BeforeClass
     public void setup() throws Exception {
@@ -39,28 +35,15 @@ public class GetSportActivityByIdTest {
         System.out.println("Token loaded: " + token);
     }
 
-
     @Test
-    public void GetSportActivityById() throws IOException {
-        // Baca file JSON
-        FileReader reader = new FileReader("src/resources/json/activity_id.json");
-        JSONObject json = new JSONObject(new JSONTokener(reader));
-        reader.close();
-
-
-        // Ambil activity_id dari JSON
-        int activityId = json.getInt("activity_id");
-
-
-        System.out.println("Activity ID: " + activityId);
-
+    public void getDataUser() throws IOException {
+        String apiKey = ConfigReader.getProperty("xApiKey");
 
         Response response = given()
                 .header("Authorization", "Bearer " + token)
-                .header("Content-Type", "application/json")
-                .header("Accept", "application/json")
+                .header("x-api-key", apiKey)
                 .when()
-                .get("/sport-activities/" + activityId)
+                .get("/users")
                 .then()
                 .extract().response();
 
@@ -72,53 +55,50 @@ public class GetSportActivityByIdTest {
         // Validasi status code
         Assert.assertEquals(response.getStatusCode(), 200);
 
-
-        // Validasi error = false
-        Boolean error = response.jsonPath().getBoolean("error");
-        Assert.assertFalse(error, "Expected error = false");
     }
 
-
     @Test
-    public void GetSportActivityByInvalidId() throws IOException {
-        // Baca file JSON
-        FileReader reader = new FileReader("src/resources/json/activity_id.json");
-        JSONObject json = new JSONObject(new JSONTokener(reader));
-        reader.close();
+    public void GetDataUserById() throws IOException {
+        String apiKey = ConfigReader.getProperty("xApiKey");
 
-
-        // Ambil activity_id dari JSON
-        int activityId = 0;
-
-
-        System.out.println("Activity ID: " + activityId);
-
+        String userId = "6";
+        System.out.println("User Id: " + userId);
 
         Response response = given()
                 .header("Authorization", "Bearer " + token)
-                .header("Content-Type", "application/json")
-                .header("Accept", "application/json")
+                .header("x-api-key", apiKey)
                 .when()
-                .get("/sport-activities/" + activityId)
+                .get("/users/" + userId)
                 .then()
                 .extract().response();
-
 
         // Print response
         System.out.println("Response: " + response.asString());
 
-
         // Validasi status code
         Assert.assertEquals(response.getStatusCode(), 200);
+    }
+
+    @Test
+    public void GetDataUserByInvalidId() throws IOException {
+    String apiKey = ConfigReader.getProperty("xApiKey");
 
 
-        // Validasi error = false
-        Boolean error = response.jsonPath().getBoolean("error");
-        Assert.assertFalse(error, "Expected error = false");
+        int userId = 235235322;
+        System.out.println("User Id: " + userId);
 
+        Response response = given()
+                .header("Authorization", "Bearer " + token)
+                .header("x-api-key", ConfigReader.getProperty("xApiKey"))
+                .when()
+                .get("/users/" + userId)
+                .then()
+                .extract().response();
 
-        // validasi message
-        Assert.assertNull(response.jsonPath().get("result"), "null");
+        // Print response
+        System.out.println("Response: " + response.asString());
+
+        // Validasi status code
+        Assert.assertEquals(response.getStatusCode(), 404);
     }
 }
-

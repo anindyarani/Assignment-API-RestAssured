@@ -1,4 +1,4 @@
-package tests.sportActivity;
+package tests.user;
 
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -14,7 +14,7 @@ import java.io.IOException;
 
 import static io.restassured.RestAssured.given;
 
-public class DeleteSportActivityByIdTest {
+public class DeleteDataUserTest {
 
     private String token;
 
@@ -33,23 +33,17 @@ public class DeleteSportActivityByIdTest {
     }
 
     @Test
-    public void DeleteSportActivityById() throws IOException {
-        // Baca file JSON
-        FileReader reader = new FileReader("src/resources/json/activity_id.json");
-        JSONObject json = new JSONObject(new JSONTokener(reader));
-        reader.close();
-
-        // Ambil activity_id dari JSON
-        int activityId = json.getInt("activity_id");
-
-        System.out.println("Activity ID: " + activityId);
+    public void deleteDataUser() throws IOException {
+        String apiKey = ConfigReader.getProperty("xApiKey");
+        String userId = "ae169923-9fb5-41ab-9368-143cf438a004";
 
         Response response = given()
                 .header("Authorization", "Bearer " + token)
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json")
+                .header("x-api-key", apiKey)
                 .when()
-                .delete("/sport-activities/delete/" + activityId)
+                .delete("/app-users/" + userId)
                 .then()
                 .extract().response();
 
@@ -57,13 +51,33 @@ public class DeleteSportActivityByIdTest {
         System.out.println("Response: " + response.asString());
 
         // Validasi status code
-        Assert.assertEquals(response.getStatusCode(), 200);
+    Assert.assertEquals(response.getStatusCode(), 200);
 
-        // Validasi error = false
-        Boolean error = response.jsonPath().getBoolean("error");
-        Assert.assertFalse(error, "Expected error = false");
+    }
 
-        // Validasi message
-        Assert.assertEquals(response.jsonPath().getString("message"), "Data deleted successfully");
+    @Test
+    public void deleteDataUserNotFound() throws IOException {
+        String apiKey = ConfigReader.getProperty("xApiKey");
+        String userId = "e9393ddd-c5be-41f3-bd25-7adac39aaebe";
+
+        Response response = given()
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .header("x-api-key", apiKey)
+                .when()
+                .delete("/app-users/" + userId)
+                .then()
+                .extract().response();
+
+        // Print response
+        System.out.println("Response: " + response.asString());
+
+        // Validasi status code
+        Assert.assertEquals(response.getStatusCode(), 404);
+        // 2. Validasi isi pesan error di response body
+        String errorMessage = response.jsonPath().getString("error");
+        Assert.assertEquals(errorMessage, "App user not found");
+
     }
 }
